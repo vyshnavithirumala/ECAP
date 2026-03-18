@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Student List{% endblock %}
+{% block page_title %}👥 Student List{% endblock %}
+
+{% block content %}
+<style>
+  .search-bar { margin-bottom: 18px; display:flex; gap:10px; }
+  .search-input {
+    flex:1; padding:10px 14px; background:rgba(255,255,255,.06);
+    border:1px solid var(--border); border-radius:9px; color:var(--text);
+    font-size:.875rem; outline:none; transition:border-color .2s; font-family:inherit;
+  }
+  .search-input:focus { border-color:var(--accent1); }
+  .student-count { font-size:.82rem; color:var(--muted); margin-bottom:14px; }
+</style>
+
+<div class="search-bar">
+  <input type="text" class="search-input" id="searchInput" placeholder="🔍  Search by name, ID, department..." oninput="filterTable()"/>
+</div>
+<div class="student-count" id="studentCount">{{ students | length }} students found</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table id="studentTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Student ID</th>
+          <th>Department</th>
+          <th>Year</th>
+          <th>Section</th>
+          <th>Roll No</th>
+          <th>Email</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#6c63ff,#a78bfa);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.82rem;flex-shrink:0;">
+                {{ s.name[0]|upper }}
+              </div>
+              <strong>{{ s.name }}</strong>
+            </div>
+          </td>
+          <td><code style="font-size:.8rem;">{{ s.student_id }}</code></td>
+          <td>{{ s.dept }}</td>
+          <td><span class="badge badge-info">Year {{ s.year }}</span></td>
+          <td>{{ s.section }}</td>
+          <td>{{ s.roll_no }}</td>
+          <td style="font-size:.8rem;">{{ s.email }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" style="text-align:center;color:var(--muted);padding:40px;">No students found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterTable() {
+  const q    = document.getElementById('searchInput').value.toLowerCase();
+  const rows = document.querySelectorAll('#studentTable tbody tr');
+  let visible = 0;
+  rows.forEach(row => {
+    const text = row.textContent.toLowerCase();
+    const show = text.includes(q);
+    row.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+  document.getElementById('studentCount').textContent = visible + ' students found';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register – ECAP</title>
+  <meta name="description" content="Create your ECAP account" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0a0a18;
+      --surface: #12122a;
+      --border: rgba(255, 255, 255, 0.09);
+      --accent1: #6c63ff;
+      --accent2: #a78bfa;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --danger: #f87171;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --info: #60a5fa;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(ellipse at 20% 40%, rgba(108, 99, 255, .22) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 70%, rgba(167, 139, 250, .12) 0%, transparent 50%),
+        var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+
+    .register-wrapper {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .82rem;
+      margin-bottom: 22px;
+      transition: color .2s;
+    }
+
+    .back-link:hover {
+      color: var(--accent2);
+    }
+
+    .register-card {
+      background: rgba(255, 255, 255, .05);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .45);
+    }
+
+    .register-header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .register-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      margin: 0 auto 12px;
+    }
+
+    .register-header h1 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    .register-header p {
+      color: var(--muted);
+      font-size: .85rem;
+    }
+
+    /* Flash */
+    .flash {
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: .83rem;
+      font-weight: 500;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .flash.danger {
+      background: rgba(248, 113, 113, .13);
+      border: 1px solid rgba(248, 113, 113, .28);
+      color: var(--danger);
+    }
+
+    .flash.success {
+      background: rgba(52, 211, 153, .13);
+      border: 1px solid rgba(52, 211, 153, .28);
+      color: var(--success);
+    }
+
+    .flash.warning {
+      background: rgba(251, 191, 36, .13);
+      border: 1px solid rgba(251, 191, 36, .28);
+      color: var(--warning);
+    }
+
+    /* Role Tabs */
+    .role-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 22px;
+      background: rgba(255, 255, 255, .04);
+      border-radius: 10px;
+      padding: 5px;
+      flex-wrap: wrap;
+    }
+
+    .role-tab {
+      flex: 1;
+      padding: 9px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: .82rem;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all .2s;
+      text-align: center;
+    }
+
+    .role-tab.active {
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* Form */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: .8rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .form-group label span.req {
+      color: var(--accent2);
+      margin-left: 3px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 11px 14px;
+      background: rgba(255, 255, 255, .07);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      font-size: .875rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .form-control:focus {
+      border-color: var(--accent1);
+      box-shadow: 0 0 0 3px rgba(108, 99, 255, .15);
+    }
+
+    .form-control::placeholder {
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    select.form-control option {
+      background: #1a1a35;
+    }
+
+    /* Dynamic Section */
+    .extra-fields {
+      display: none;
+    }
+
+    .extra-fields.visible {
+      display: block;
+    }
+
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 16px 0;
+      color: var(--muted);
+      font-size: .78rem;
+    }
+
+    .section-divider::before,
+    .section-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Password strength */
+    .pwd-strength {
+      margin-top: 7px;
+    }
+
+    .strength-bar {
+      height: 4px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, .07);
+      margin-bottom: 4px;
+    }
+
+    .strength-fill {
+      height: 100%;
+      border-radius: 3px;
+      width: 0;
+      transition: all .3s;
+    }
+
+    .strength-label {
+      font-size: .72rem;
+      color: var(--muted);
+    }
+
+    /* Submit button */
+    .btn-register {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      border: none;
+      color: #fff;
+      border-radius: 10px;
+      font-size: .95rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity .2s, transform .2s;
+      margin-top: 6px;
+    }
+
+    .btn-register:hover {
+      opacity: .88;
+      transform: translateY(-1px);
+    }
+
+    .register-footer {
+      text-align: center;
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    .register-footer a {
+      color: var(--accent2);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .register-footer a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 480px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="register-wrapper">
+    <a href="/" class="back-link">← Back to Home</a>
+
+    <div class="register-card">
+      <div class="register-header">
+        <div class="register-logo">🎓</div>
+        <h1>Create Your Account</h1>
+        <p>Join ECAP – Engineering College Automation Platform</p>
+      </div>
+
+      <!-- Flash Messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      {% for category, message in messages %}
+      <div class="flash {{ category }}">
+        {% if category == 'success' %}✅{% elif category == 'danger' %}❌{% else %}⚠️{% endif %}
+        {{ message }}
+      </div>
+      {% endfor %}
+      {% endif %}
+      {% endwith %}
+
+      <!-- Role Selector -->
+      <div class="role-tabs">
+        <button type="button" class="role-tab active" id="tab-student" onclick="selectRole('student')">🎒
+          Student</button>
+        <button type="button" class="role-tab" id="tab-faculty" onclick="selectRole('faculty')">👨‍🏫 Faculty</button>
+        <button type="button" class="role-tab" id="tab-admin" onclick="selectRole('admin')">🛡️ Admin</button>
+      </div>
+
+      <form method="POST" action="/register" id="regForm">
+        <input type="hidden" name="role" id="role-input" value="student" />
+
+        <!-- Common Fields -->
+        <div class="form-row">
+          <div class="form-group">
+            <label>Your ID <span class="req">*</span></label>
+            <input type="text" name="user_id" id="uid-field" class="form-control" placeholder="e.g. STU001" required
+              autocomplete="username" />
+          </div>
+          <div class="form-group">
+            <label>Full Name <span class="req">*</span></label>
+            <input type="text" name="name" class="form-control" placeholder="Your full name" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Department <span class="req">*</span></label>
+            <input type="text" name="dept" class="form-control" placeholder="e.g. CSE" required />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" class="form-control" placeholder="your@email.com" />
+          </div>
+        </div>
+
+        <!-- Student-only Fields -->
+        <div class="extra-fields visible" id="student-fields">
+          <div class="section-divider">Academic Details</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Academic Year <span class="req">*</span></label>
+              <select name="year" class="form-control">
+                <option value="">-- Select Year --</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Section</label>
+              <input type="text" name="section" class="form-control" placeholder="e.g. A" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Roll Number</label>
+            <input type="text" name="roll_no" class="form-control" placeholder="e.g. 22CSE001" />
+          </div>
+        </div>
+
+        <!-- Faculty-only Fields -->
+        <div class="extra-fields" id="faculty-fields">
+          <div class="section-divider">Faculty Details</div>
+          <div class="form-group">
+            <label>Subjects You Teach (comma-separated)</label>
+            <input type="text" name="subjects" class="form-control"
+              placeholder="e.g. Mathematics, Data Structures, DBMS" />
+          </div>
+        </div>
+
+        <!-- Admin-only Fields -->
+        <div class="extra-fields" id="admin-fields">
+          <div class="section-divider">Admin Verification</div>
+          <div class="form-group">
+            <label>Admin Secret Key <span class="req">*</span></label>
+            <input type="password" name="admin_key" id="admin-key-field" class="form-control"
+              placeholder="Enter the admin secret key" autocomplete="off" />
+            <div style="margin-top:6px; font-size:.76rem; color:var(--info);">
+              🔑 Default key (check your <code>.env</code> file): <b>ecap-admin-2024</b>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Admin Role / Designation</label>
+            <input type="text" name="admin_designation" class="form-control"
+              placeholder="e.g. HOD, Principal, IT Admin" />
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="section-divider">Secure Your Account</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Password <span class="req">*</span></label>
+            <input type="password" name="password" id="pwd" class="form-control" placeholder="Min. 6 characters"
+              required oninput="checkStrength(this.value)" autocomplete="new-password" />
+            <div class="pwd-strength">
+              <div class="strength-bar">
+                <div class="strength-fill" id="strength-fill"></div>
+              </div>
+              <div class="strength-label" id="strength-label"></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Confirm Password <span class="req">*</span></label>
+            <input type="password" name="confirm_password" id="cpwd" class="form-control"
+              placeholder="Re-enter password" required autocomplete="new-password" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-register" id="reg-btn">
+          🚀 Create Account
+        </button>
+      </form>
+
+      <div class="register-footer">
+        Already have an account? <a href="/login">Sign In →</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function selectRole(role) {
+      // Update tabs
+      document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-' + role).classList.add('active');
+      document.getElementById('role-input').value = role;
+
+      // Hide all extra fields first
+      document.getElementById('student-fields').classList.remove('visible');
+      document.getElementById('faculty-fields').classList.remove('visible');
+      document.getElementById('admin-fields').classList.remove('visible');
+
+      // Toggle relevant fields and update UI
+      if (role === 'student') {
+        document.getElementById('student-fields').classList.add('visible');
+        document.getElementById('uid-field').placeholder = 'e.g. STU001';
+        document.getElementById('reg-btn').textContent = '🚀 Register as Student';
+      } else if (role === 'faculty') {
+        document.getElementById('faculty-fields').classList.add('visible');
+        document.getElementById('uid-field').placeholder = 'e.g. FAC001';
+        document.getElementById('reg-btn').textContent = '🚀 Register as Faculty';
+      } else if (role === 'admin') {
+        document.getElementById('admin-fields').classList.add('visible');
+        document.getElementById('uid-field').placeholder = 'e.g. ADMIN001';
+        document.getElementById('reg-btn').textContent = '🛡️ Register as Admin';
+      }
+    }
+
+    function checkStrength(val) {
+      const fill = document.getElementById('strength-fill');
+      const label = document.getElementById('strength-label');
+      let strength = 0;
+      if (val.length >= 6) strength++;
+      if (val.length >= 10) strength++;
+      if (/[A-Z]/.test(val)) strength++;
+      if (/[0-9]/.test(val)) strength++;
+      if (/[^A-Za-z0-9]/.test(val)) strength++;
+
+      const levels = [
+        { w: '0%', color: '#f87171', text: '' },
+        { w: '20%', color: '#f87171', text: 'Weak' },
+        { w: '45%', color: '#fbbf24', text: 'Fair' },
+        { w: '70%', color: '#60a5fa', text: 'Good' },
+        { w: '90%', color: '#34d399', text: 'Strong' },
+        { w: '100%', color: '#10b981', text: 'Very Strong' },
+      ];
+      const lvl = levels[strength] || levels[0];
+      fill.style.width = lvl.w;
+      fill.style.background = lvl.color;
+      label.textContent = lvl.text;
+      label.style.color = lvl.color;
+    }
+
+    // Password match validation on submit
+    document.getElementById('regForm').addEventListener('submit', function (e) {
+      const p = document.getElementById('pwd').value;
+      const c = document.getElementById('cpwd').value;
+      if (p !== c) {
+        e.preventDefault();
+        document.getElementById('cpwd').style.borderColor = '#f87171';
+        document.getElementById('cpwd').focus();
+        alert('Passwords do not match!');
+      }
+    });
+
+    // Reset red border on re-type
+    document.getElementById('cpwd').addEventListener('input', function () {
+      this.style.borderColor = '';
+    });
+
+    // Set default button text
+    selectRole('student');
+  </script>
+</body>
+
+</html>

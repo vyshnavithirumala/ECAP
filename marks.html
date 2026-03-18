@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}My Marks{% endblock %}
+{% block page_title %}📊 My Marks{% endblock %}
+
+{% block content %}
+<style>
+  .marks-subject {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 22px 24px; margin-bottom: 16px;
+    transition: border-color .2s;
+  }
+  .marks-subject:hover { border-color: rgba(108,99,255,.35); }
+  .subject-name { font-size: 1rem; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+  .marks-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .mark-box {
+    background: rgba(255,255,255,.05); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px; text-align: center;
+  }
+  .mark-box .m-label { font-size: .72rem; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+  .mark-box .m-value { font-size: 1.6rem; font-weight: 800; }
+  .mark-box.total { background: linear-gradient(135deg, rgba(108,99,255,.2), rgba(167,139,250,.1)); border-color: rgba(108,99,255,.3); }
+  .mark-box.total .m-value { background: linear-gradient(135deg, #6c63ff, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+  .grade-badge {
+    display: inline-block; padding: 4px 14px; border-radius: 20px;
+    font-size: .78rem; font-weight: 700; margin-left: auto;
+  }
+
+  .chart-wrap { height: 260px; }
+  .no-marks { text-align: center; color: var(--muted); padding: 60px 20px; }
+
+  @media (max-width: 600px) { .marks-grid { grid-template-columns: repeat(2,1fr); } }
+</style>
+
+{% if marks %}
+
+<!-- Summary Chart -->
+<div class="card" style="margin-bottom:24px;">
+  <div class="card-title">📈 Marks Overview</div>
+  <div class="chart-wrap"><canvas id="marksChart"></canvas></div>
+</div>
+
+{% for m in marks %}
+{% set total = m.total | float %}
+{% set grade = 'O' if total >= 90 else ('A+' if total >= 80 else ('A' if total >= 70 else ('B+' if total >= 60 else ('B' if total >= 50 else 'F')))) %}
+{% set grade_color = '#34d399' if total >= 70 else ('#fbbf24' if total >= 50 else '#f87171') %}
+
+<div class="marks-subject">
+  <div class="subject-name">
+    📚 {{ m.subject }}
+    <span class="grade-badge" style="background:{{ grade_color }}22;border:1px solid {{ grade_color }}44;color:{{ grade_color }};">
+      Grade {{ grade }}
+    </span>
+  </div>
+  <div class="marks-grid">
+    <div class="mark-box">
+      <div class="m-label">Internal</div>
+      <div class="m-value" style="color:#60a5fa;">{{ m.internal | int }}</div>
+    </div>
+    <div class="mark-box">
+      <div class="m-label">Assignment</div>
+      <div class="m-value" style="color:#a78bfa;">{{ m.assignment | int }}</div>
+    </div>
+    <div class="mark-box">
+      <div class="m-label">Exam</div>
+      <div class="m-value" style="color:#fbbf24;">{{ m.exam | int }}</div>
+    </div>
+    <div class="mark-box total">
+      <div class="m-label">Total</div>
+      <div class="m-value">{{ total | int }}</div>
+    </div>
+  </div>
+  {% if m.updated_at %}
+  <div style="margin-top:10px;font-size:.74rem;color:var(--muted);">Last updated: {{ m.updated_at }}</div>
+  {% endif %}
+</div>
+{% endfor %}
+
+{% else %}
+<div class="card no-marks">
+  <div style="font-size:3rem;margin-bottom:14px;">📭</div>
+  <h3 style="margin-bottom:8px;color:var(--text);">No Marks Uploaded Yet</h3>
+  <p>Your marks will appear here once your faculty uploads them.</p>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if marks %}
+<script>
+const subjects = {{ marks | map(attribute='subject') | list | tojson }};
+const internals   = {{ marks | map(attribute='internal')   | list | tojson }};
+const assignments = {{ marks | map(attribute='assignment') | list | tojson }};
+const exams       = {{ marks | map(attribute='exam')       | list | tojson }};
+
+new Chart(document.getElementById('marksChart'), {
+  type: 'bar',
+  data: {
+    labels: subjects,
+    datasets: [
+      { label: 'Internal',   data: internals,   backgroundColor: 'rgba(96,165,250,.7)',  borderRadius: 4 },
+      { label: 'Assignment', data: assignments, backgroundColor: 'rgba(167,139,250,.7)', borderRadius: 4 },
+      { label: 'Exam',       data: exams,       backgroundColor: 'rgba(251,191,36,.7)',  borderRadius: 4 },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: '#94a3b8', font: { size: 12 } } } },
+    scales: {
+      x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,.05)' } },
+      y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,.05)' } }
+    }
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

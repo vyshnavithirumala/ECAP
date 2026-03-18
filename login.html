@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login – ECAP</title>
+  <meta name="description" content="Login to ECAP Engineering College Automation Platform"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin:0; padding:0; }
+    :root {
+      --bg:      #0a0a18;
+      --surface: #12122a;
+      --border:  rgba(255,255,255,0.09);
+      --accent1: #6c63ff;
+      --accent2: #a78bfa;
+      --text:    #e2e8f0;
+      --muted:   #94a3b8;
+      --danger:  #f87171;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --info:    #60a5fa;
+    }
+    html,body {
+      height: 100%; font-family: 'Inter', sans-serif;
+      background: radial-gradient(ellipse at 25% 40%, rgba(108,99,255,.22) 0%, transparent 55%),
+                  radial-gradient(ellipse at 80% 70%, rgba(167,139,250,.12) 0%, transparent 50%),
+                  var(--bg);
+      color: var(--text); display: flex; align-items: center; justify-content: center;
+    }
+    .login-wrapper {
+      width: 100%; max-width: 440px; padding: 24px;
+    }
+    /* Back to home */
+    .back-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      color: var(--muted); text-decoration: none; font-size: .82rem;
+      margin-bottom: 24px; transition: color .2s;
+    }
+    .back-link:hover { color: var(--accent2); }
+
+    .login-card {
+      background: rgba(255,255,255,.05);
+      border: 1px solid var(--border);
+      border-radius: 20px; padding: 36px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 20px 60px rgba(0,0,0,.4);
+    }
+    .login-header { text-align: center; margin-bottom: 28px; }
+    .login-logo {
+      width: 56px; height: 56px; border-radius: 16px;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem; margin: 0 auto 14px;
+    }
+    .login-header h1 { font-size: 1.5rem; font-weight: 800; margin-bottom: 6px; }
+    .login-header p  { color: var(--muted); font-size: .875rem; }
+
+    /* Flash */
+    .flash {
+      padding: 11px 14px; border-radius: 8px; font-size: .83rem; font-weight: 500;
+      margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+    }
+    .flash.danger  { background: rgba(248,113,113,.13); border: 1px solid rgba(248,113,113,.28); color: var(--danger); }
+    .flash.success { background: rgba(52,211,153,.13);  border: 1px solid rgba(52,211,153,.28);  color: var(--success); }
+    .flash.warning { background: rgba(251,191,36,.13);  border: 1px solid rgba(251,191,36,.28);  color: var(--warning); }
+    .flash.info    { background: rgba(96,165,250,.13);  border: 1px solid rgba(96,165,250,.28);  color: var(--info); }
+
+    /* Role Tabs */
+    .role-tabs { display: flex; gap: 6px; margin-bottom: 22px; background: rgba(255,255,255,.04); border-radius: 10px; padding: 5px; }
+    .role-tab {
+      flex: 1; padding: 9px; border-radius: 7px;
+      border: none; background: transparent; color: var(--muted);
+      font-size: .82rem; font-weight: 500; cursor: pointer;
+      font-family: inherit; transition: all .2s; text-align: center;
+    }
+    .role-tab.active { background: linear-gradient(135deg, var(--accent1), var(--accent2)); color: #fff; font-weight: 600; }
+
+    /* Form */
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: .8rem; font-weight: 500; color: var(--muted); margin-bottom: 7px; }
+    .form-control {
+      width: 100%; padding: 12px 14px;
+      background: rgba(255,255,255,.07); border: 1px solid var(--border);
+      border-radius: 9px; color: var(--text); font-size: .875rem; font-family: inherit;
+      outline: none; transition: border-color .2s, box-shadow .2s;
+    }
+    .form-control:focus { border-color: var(--accent1); box-shadow: 0 0 0 3px rgba(108,99,255,.15); }
+    .form-control::placeholder { color: var(--muted); font-size: .82rem; }
+
+    /* Hidden role input */
+    #role-input { display: none; }
+
+    /* Hint */
+    .hint {
+      background: rgba(108,99,255,.1); border: 1px solid rgba(108,99,255,.2);
+      border-radius: 8px; padding: 10px 14px; margin-bottom: 18px;
+      font-size: .78rem; color: var(--accent2); line-height: 1.5;
+    }
+
+    .btn-login {
+      width: 100%; padding: 13px;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      border: none; color: #fff; border-radius: 10px;
+      font-size: .95rem; font-weight: 700; cursor: pointer;
+      font-family: inherit; transition: opacity .2s, transform .2s;
+      margin-top: 4px;
+    }
+    .btn-login:hover { opacity: .88; transform: translateY(-1px); }
+
+    .login-footer { text-align: center; margin-top: 20px; color: var(--muted); font-size: .8rem; }
+    .login-footer a { color: var(--accent2); text-decoration: none; }
+    .login-footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="login-wrapper">
+    <a href="/" class="back-link">← Back to Home</a>
+
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-logo">🎓</div>
+        <h1>Welcome to ECAP</h1>
+        <p>Sign in to your portal</p>
+      </div>
+
+      <!-- Flash Messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+        <div class="flash {{ category }}">
+          {% if category == 'success' %}✅{% elif category == 'danger' %}❌{% elif category == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+          {{ message }}
+        </div>
+        {% endfor %}
+      {% endif %}
+      {% endwith %}
+
+      <!-- Role Tabs -->
+      <div class="role-tabs">
+        <button type="button" class="role-tab active" id="tab-student"  onclick="selectRole('student')">🎒 Student</button>
+        <button type="button" class="role-tab"        id="tab-faculty"  onclick="selectRole('faculty')">👨‍🏫 Faculty</button>
+        <button type="button" class="role-tab"        id="tab-admin"    onclick="selectRole('admin')">🛡️ Admin</button>
+      </div>
+
+      <div class="hint" id="login-hint">
+        Enter your <strong>Student ID</strong> and password to access your student portal.
+      </div>
+
+      <form method="POST" action="/login" id="loginForm">
+        <input type="hidden" name="role" id="role-input" value="student"/>
+
+        <div class="form-group">
+          <label for="username" id="username-label">Student ID</label>
+          <input type="text" id="username" name="username" class="form-control"
+                 placeholder="e.g. STU001" required autocomplete="username"/>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" class="form-control"
+                 placeholder="Enter your password" required autocomplete="current-password"/>
+        </div>
+
+        <button type="submit" class="btn-login">🔐 Sign In</button>
+      </form>
+
+      <div class="login-footer">
+        <p>Forgot password? Contact your <a href="#">college administrator</a>.</p>
+        <p style="margin-top:10px;">Don't have an account? <a href="/register" style="font-weight:700;">Create Account →</a></p>
+        <p style="margin-top:6px;font-size:.74rem;">First time setup? Visit <a href="/init-db">/init-db</a> to create admin.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const hints = {
+      student: 'Enter your <strong>Student ID</strong> and password to access your student portal.',
+      faculty: 'Enter your <strong>Faculty ID</strong> and password to access the faculty dashboard.',
+      admin:   'Enter your <strong>Admin credentials</strong> to access the admin control panel.'
+    };
+    const labels = { student: 'Student ID', faculty: 'Faculty ID', admin: 'Admin Username' };
+    const placeholders = { student: 'e.g. STU001', faculty: 'e.g. FAC001', admin: 'e.g. admin' };
+
+    function selectRole(role) {
+      document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-' + role).classList.add('active');
+      document.getElementById('role-input').value = role;
+      document.getElementById('login-hint').innerHTML = hints[role];
+      document.getElementById('username-label').textContent = labels[role];
+      document.getElementById('username').placeholder = placeholders[role];
+    }
+
+    // Restore tab if form was submitted
+    const params = new URLSearchParams(window.location.search);
+  </script>
+</body>
+</html>

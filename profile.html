@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block page_title %}👤 My Profile{% endblock %}
+
+{% block content %}
+<style>
+  .profile-grid { display: grid; grid-template-columns: 320px 1fr; gap: 24px; }
+  .profile-card {
+    background: linear-gradient(160deg, rgba(108,99,255,.18), rgba(167,139,250,.08));
+    border: 1px solid rgba(108,99,255,.25); border-radius: 18px; padding: 32px 24px;
+    text-align: center;
+  }
+  .profile-avatar {
+    width: 90px; height: 90px; border-radius: 50%;
+    background: linear-gradient(135deg, #6c63ff, #a78bfa);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.4rem; font-weight: 800; margin: 0 auto 16px;
+    box-shadow: 0 8px 30px rgba(108,99,255,.4);
+  }
+  .profile-name { font-size: 1.3rem; font-weight: 800; margin-bottom: 6px; }
+  .profile-id   { font-size: .85rem; color: var(--muted); margin-bottom: 12px; font-family: monospace; background: rgba(255,255,255,.06); display:inline-block; padding: 4px 12px; border-radius: 20px; }
+  .profile-dept { font-size: .88rem; color: var(--accent2); font-weight: 600; }
+  .profile-divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+  .info-list { list-style: none; text-align: left; }
+  .info-list li {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.05);
+    font-size: .87rem;
+  }
+  .info-list li:last-child { border-bottom: none; }
+  .info-list .il-icon { font-size: 1.05rem; width: 24px; text-align: center; }
+  .info-list .il-label { color: var(--muted); min-width: 80px; font-size: .78rem; font-weight: 500; }
+  .info-list .il-val   { color: var(--text); font-weight: 600; }
+
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .detail-item {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 18px;
+  }
+  .detail-label { font-size: .72rem; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+  .detail-value { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+
+  @media (max-width: 768px) { .profile-grid { grid-template-columns: 1fr; } .detail-grid { grid-template-columns: 1fr; } }
+</style>
+
+{% if student %}
+<div class="profile-grid">
+  <!-- Left: Avatar Card -->
+  <div class="profile-card">
+    <div class="profile-avatar">{{ student.name[0] | upper }}</div>
+    <div class="profile-name">{{ student.name }}</div>
+    <div class="profile-id">ID: {{ student.student_id }}</div>
+    <div class="profile-dept">{{ student.dept }}</div>
+
+    <div class="profile-divider"></div>
+
+    <ul class="info-list">
+      <li>
+        <span class="il-icon">🏫</span>
+        <span class="il-label">Department</span>
+        <span class="il-val">{{ student.dept }}</span>
+      </li>
+      <li>
+        <span class="il-icon">📅</span>
+        <span class="il-label">Year</span>
+        <span class="il-val">{{ student.year }}</span>
+      </li>
+      <li>
+        <span class="il-icon">🔤</span>
+        <span class="il-label">Section</span>
+        <span class="il-val">{{ student.section }}</span>
+      </li>
+      <li>
+        <span class="il-icon">🔢</span>
+        <span class="il-label">Roll No</span>
+        <span class="il-val">{{ student.roll_no }}</span>
+      </li>
+      <li>
+        <span class="il-icon">📧</span>
+        <span class="il-label">Email</span>
+        <span class="il-val" style="font-size:.82rem;">{{ student.email }}</span>
+      </li>
+    </ul>
+  </div>
+
+  <!-- Right: Detail Cards -->
+  <div>
+    <div class="card" style="margin-bottom:18px;">
+      <div class="card-title">📋 Academic Information</div>
+      <div class="detail-grid">
+        <div class="detail-item">
+          <div class="detail-label">Student ID</div>
+          <div class="detail-value">{{ student.student_id }}</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Full Name</div>
+          <div class="detail-value">{{ student.name }}</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Department</div>
+          <div class="detail-value">{{ student.dept }}</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Academic Year</div>
+          <div class="detail-value">{{ student.year }}</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Section</div>
+          <div class="detail-value">{{ student.section }}</div>
+        </div>
+        <div class="detail-item">
+          <div class="detail-label">Roll Number</div>
+          <div class="detail-value">{{ student.roll_no }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📞 Contact Information</div>
+      <div class="detail-grid">
+        <div class="detail-item" style="grid-column:span 2;">
+          <div class="detail-label">Email Address</div>
+          <div class="detail-value" style="font-size:.95rem;">{{ student.email or 'Not provided' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px;background:rgba(108,99,255,.07);border-color:rgba(108,99,255,.2);">
+      <div class="card-title">ℹ️ Account Information</div>
+      <p style="font-size:.85rem;color:var(--muted);line-height:1.7;">
+        Your ECAP account is managed by the college administrator. For any changes to your profile details, 
+        password resets, or account issues, please contact your <strong style="color:var(--text);">college admin</strong>.
+      </p>
+    </div>
+  </div>
+</div>
+
+{% else %}
+<div class="card" style="text-align:center;padding:60px;">
+  <div style="font-size:3rem;margin-bottom:14px;">👤</div>
+  <h3 style="margin-bottom:8px;">Profile Not Found</h3>
+  <p style="color:var(--muted);">Please contact your administrator to update your profile details.</p>
+</div>
+{% endif %}
+{% endblock %}

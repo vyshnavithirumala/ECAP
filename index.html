@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ECAP – Engineering College Automation Platform</title>
+  <meta name="description" content="ECAP helps engineering colleges automate attendance, marks, notifications, and academic records digitally."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin:0; padding:0; }
+    :root {
+      --bg: #0a0a18;
+      --accent1: #6c63ff;
+      --accent2: #a78bfa;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: rgba(255,255,255,0.09);
+    }
+    html,body { background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; scroll-behavior:smooth; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background: var(--accent1); border-radius: 3px; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 30% 50%, rgba(108,99,255,.25) 0%, transparent 60%),
+                  radial-gradient(ellipse at 80% 20%, rgba(167,139,250,.15) 0%, transparent 50%),
+                  var(--bg);
+      display: flex; flex-direction: column;
+    }
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 60px;
+    }
+    .logo { display: flex; align-items: center; gap: 12px; }
+    .logo-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+    }
+    .logo h1 { font-size: 1.3rem; font-weight: 800; color: var(--text); }
+    .logo p  { font-size: .68rem; color: var(--muted); }
+    .nav-btns { display: flex; gap: 12px; }
+    .btn-outline {
+      padding: 9px 22px; border-radius: 8px;
+      border: 1px solid var(--border);
+      color: var(--text); text-decoration: none; font-size: .875rem; font-weight: 500;
+      transition: all .2s;
+    }
+    .btn-outline:hover { border-color: var(--accent1); color: var(--accent2); }
+    .btn-filled {
+      padding: 9px 22px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      color: #fff; text-decoration: none; font-size: .875rem; font-weight: 600;
+      transition: opacity .2s;
+    }
+    .btn-filled:hover { opacity: .88; }
+
+    .hero-body {
+      flex: 1; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; text-align: center; padding: 60px 20px;
+    }
+    .badge-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(108,99,255,.15); border: 1px solid rgba(108,99,255,.3);
+      color: var(--accent2); padding: 6px 16px; border-radius: 30px;
+      font-size: .78rem; font-weight: 600; margin-bottom: 28px;
+      animation: fadeUp .6s ease;
+    }
+    .hero-title {
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 900; line-height: 1.1;
+      background: linear-gradient(135deg, #fff 40%, var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 20px; animation: fadeUp .7s ease;
+    }
+    .hero-sub {
+      max-width: 560px; color: var(--muted); font-size: 1.05rem; line-height: 1.7;
+      margin-bottom: 36px; animation: fadeUp .8s ease;
+    }
+    .hero-buttons { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; animation: fadeUp .9s ease; }
+    .hero-btn-primary {
+      padding: 14px 32px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      color: #fff; text-decoration: none; font-size: 1rem; font-weight: 700;
+      box-shadow: 0 8px 30px rgba(108,99,255,.4); transition: transform .2s, box-shadow .2s;
+    }
+    .hero-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(108,99,255,.5); }
+    .hero-btn-ghost {
+      padding: 14px 32px; border-radius: 10px;
+      border: 1px solid var(--border);
+      color: var(--text); text-decoration: none; font-size: 1rem; font-weight: 600;
+      transition: border-color .2s;
+    }
+    .hero-btn-ghost:hover { border-color: var(--accent2); color: var(--accent2); }
+
+    @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+    /* ── Modules Section ── */
+    .modules { padding: 80px 60px; }
+    .section-header { text-align: center; margin-bottom: 50px; }
+    .section-header h2 { font-size: 2rem; font-weight: 800; margin-bottom: 10px; }
+    .section-header p  { color: var(--muted); font-size: .95rem; }
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px; max-width: 1100px; margin: 0 auto;
+    }
+    .module-card {
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px 24px;
+      transition: transform .25s, box-shadow .25s, border-color .25s;
+      position: relative; overflow: hidden;
+    }
+    .module-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2));
+      opacity: 0; transition: opacity .25s;
+    }
+    .module-card:hover { transform: translateY(-5px); box-shadow: 0 20px 50px rgba(108,99,255,.15); border-color: rgba(108,99,255,.3); }
+    .module-card:hover::before { opacity: 1; }
+    .module-icon { font-size: 2.2rem; margin-bottom: 14px; }
+    .module-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
+    .module-card p  { font-size: .85rem; color: var(--muted); line-height: 1.6; }
+    .module-features { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .module-feature {
+      background: rgba(108,99,255,.12); border: 1px solid rgba(108,99,255,.2);
+      color: var(--accent2); padding: 3px 10px; border-radius: 20px; font-size: .72rem; font-weight: 500;
+    }
+
+    /* ── Stats Section ── */
+    .stats-section {
+      padding: 60px; display: flex; justify-content: center;
+      background: rgba(255,255,255,.02); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    }
+    .stats-row { display: flex; gap: 60px; flex-wrap: wrap; justify-content: center; }
+    .stat-item { text-align: center; }
+    .stat-item .s-val { font-size: 2.4rem; font-weight: 900; background: linear-gradient(135deg, var(--accent1), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .stat-item .s-lbl { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+
+    /* ── Footer ── */
+    footer { padding: 30px 60px; text-align: center; color: var(--muted); font-size: .82rem; border-top: 1px solid var(--border); }
+
+    @media (max-width: 768px) {
+      nav { padding: 16px 20px; }
+      .modules { padding: 50px 20px; }
+      .stats-section { padding: 40px 20px; }
+      .stats-row { gap: 30px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- HERO -->
+  <section class="hero">
+    <nav>
+      <div class="logo">
+        <div class="logo-icon">🎓</div>
+        <div>
+          <h1>ECAP</h1>
+          <p>Engineering College Automation Platform</p>
+        </div>
+      </div>
+      <div class="nav-btns">
+        <a href="/register" class="btn-outline">Register</a>
+        <a href="/login"    class="btn-filled">Log In</a>
+      </div>
+    </nav>
+
+    <div class="hero-body">
+      <div class="badge-pill">✨ Fully Digital Academic Management</div>
+      <h1 class="hero-title">Automate Your<br/>College Operations</h1>
+      <p class="hero-sub">
+        ECAP replaces manual paperwork with a smart, secure digital platform—
+        managing attendance, marks, notifications, and records for students,
+        faculty, and administrators all in one place.
+      </p>
+      <div class="hero-buttons">
+        <a href="/login" class="hero-btn-primary">🚀 Get Started</a>
+        <a href="#modules" class="hero-btn-ghost">Explore Modules ↓</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-section">
+    <div class="stats-row">
+      <div class="stat-item"><div class="s-val">6+</div><div class="s-lbl">Core Modules</div></div>
+      <div class="stat-item"><div class="s-val">3</div><div class="s-lbl">User Roles</div></div>
+      <div class="stat-item"><div class="s-val">100%</div><div class="s-lbl">Paperless</div></div>
+      <div class="stat-item"><div class="s-val">AI</div><div class="s-lbl">Smart Chatbot</div></div>
+    </div>
+  </div>
+
+  <!-- MODULES -->
+  <section class="modules" id="modules">
+    <div class="section-header">
+      <h2>📚 Platform Modules</h2>
+      <p>Everything your campus needs in one unified platform</p>
+    </div>
+    <div class="modules-grid">
+      <div class="module-card">
+        <div class="module-icon">🎒</div>
+        <h3>Student Module</h3>
+        <p>Students can securely access their attendance, marks, profile, and important announcements.</p>
+        <div class="module-features">
+          <span class="module-feature">Attendance View</span>
+          <span class="module-feature">Marks View</span>
+          <span class="module-feature">Profile</span>
+        </div>
+      </div>
+      <div class="module-card">
+        <div class="module-icon">👨‍🏫</div>
+        <h3>Faculty Module</h3>
+        <p>Faculty can upload attendance, enter internal and exam marks, and manage student records.</p>
+        <div class="module-features">
+          <span class="module-feature">Mark Attendance</span>
+          <span class="module-feature">Upload Marks</span>
+          <span class="module-feature">Student List</span>
+        </div>
+      </div>
+      <div class="module-card">
+        <div class="module-icon">🛡️</div>
+        <h3>Admin Module</h3>
+        <p>Administrators manage user accounts, monitor academic records, and control the entire platform.</p>
+        <div class="module-features">
+          <span class="module-feature">User Management</span>
+          <span class="module-feature">Reports</span>
+          <span class="module-feature">Control</span>
+        </div>
+      </div>
+      <div class="module-card">
+        <div class="module-icon">📋</div>
+        <h3>Attendance Module</h3>
+        <p>Faculty mark subject-wise attendance digitally. Students can view their attendance percentages anytime.</p>
+        <div class="module-features">
+          <span class="module-feature">Subject-wise</span>
+          <span class="module-feature">Edit Support</span>
+          <span class="module-feature">% Tracking</span>
+        </div>
+      </div>
+      <div class="module-card">
+        <div class="module-icon">📊</div>
+        <h3>Marks Management</h3>
+        <p>Internal, assignment, and exam marks are stored securely and accessible instantly to students.</p>
+        <div class="module-features">
+          <span class="module-feature">Internal Marks</span>
+          <span class="module-feature">Exam Marks</span>
+          <span class="module-feature">Total Score</span>
+        </div>
+      </div>
+      <div class="module-card">
+        <div class="module-icon">🔔</div>
+        <h3>Notification System</h3>
+        <p>Admin and faculty post announcements. Students and faculty receive updates right after login.</p>
+        <div class="module-features">
+          <span class="module-feature">Targeted Alerts</span>
+          <span class="module-feature">Instant Updates</span>
+          <span class="module-feature">CRUD Support</span>
+        </div>
+      </div>
+      <div class="module-card">
+        <div class="module-icon">🤖</div>
+        <h3>AI Chatbot</h3>
+        <p>An intelligent assistant that answers queries about attendance, marks, login, and ECAP features.</p>
+        <div class="module-features">
+          <span class="module-feature">Keyword AI</span>
+          <span class="module-feature">Instant Replies</span>
+          <span class="module-feature">Always Available</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>🎓 <strong>ECAP</strong> – Engineering College Automation Platform &nbsp;|&nbsp; Built with Flask &amp; MongoDB Atlas</p>
+    <p style="margin-top:6px;font-size:.75rem;">Automating academic management for a smarter campus.</p>
+  </footer>
+</body>
+</html>

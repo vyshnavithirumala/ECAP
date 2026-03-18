@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block page_title %}🔔 Notification System{% endblock %}
+
+{% block content %}
+<style>
+  .notif-form-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:24px; margin-bottom:24px; }
+  .target-btns { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:4px; }
+  .target-radio { display:none; }
+  .target-label {
+    padding:8px 16px; border-radius:20px; border:1px solid var(--border);
+    color:var(--muted); font-size:.8rem; font-weight:500; cursor:pointer; transition:all .2s;
+  }
+  .target-radio:checked + .target-label { background:linear-gradient(135deg,var(--accent1),var(--accent2)); color:#fff; border-color:transparent; font-weight:600; }
+  textarea.form-control { resize:vertical; min-height:90px; }
+  .notif-card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:12px; padding:18px 20px; margin-bottom:12px;
+    transition:border-color .2s; display:flex; gap:16px; align-items:flex-start;
+  }
+  .notif-card:hover { border-color:rgba(108,99,255,.3); }
+  .notif-icon { font-size:1.5rem; flex-shrink:0; }
+  .notif-body { flex:1; }
+  .notif-title { font-size:.9rem; font-weight:700; margin-bottom:5px; }
+  .notif-msg   { font-size:.83rem; color:var(--muted); margin-bottom:8px; line-height:1.5; }
+  .notif-meta  { font-size:.72rem; color:var(--muted); display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+  .delete-btn  { background:rgba(248,113,113,.12); border:1px solid rgba(248,113,113,.22); color:var(--danger); padding:5px 12px; border-radius:6px; font-size:.78rem; font-weight:600; cursor:pointer; font-family:inherit; transition:all .2s; flex-shrink:0; }
+  .delete-btn:hover { background:rgba(248,113,113,.22); }
+  .empty-state { text-align:center; padding:50px; color:var(--muted); }
+</style>
+
+<div class="grid-2">
+  <!-- Post Notification -->
+  <div>
+    <div class="notif-form-card">
+      <div class="card-title">📢 Post New Notification</div>
+      <form method="POST" id="notifForm">
+        <input type="hidden" name="action" value="add"/>
+        <div class="form-group">
+          <label>Notification Title *</label>
+          <input type="text" name="title" class="form-control" placeholder="e.g. Exam Schedule Released" required/>
+        </div>
+        <div class="form-group">
+          <label>Message *</label>
+          <textarea name="message" class="form-control" placeholder="Write the full notification message here..." required></textarea>
+        </div>
+        <div class="form-group">
+          <label>Target Audience</label>
+          <div class="target-btns">
+            <input type="radio" name="target" id="t-all"     value="all"     class="target-radio" checked/>
+            <label for="t-all"     class="target-label">🌐 Everyone</label>
+            <input type="radio" name="target" id="t-student" value="student" class="target-radio"/>
+            <label for="t-student" class="target-label">🎒 Students Only</label>
+            <input type="radio" name="target" id="t-faculty" value="faculty" class="target-radio"/>
+            <label for="t-faculty" class="target-label">👨‍🏫 Faculty Only</label>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px;">
+          📢 Post Notification
+        </button>
+      </form>
+    </div>
+
+    <!-- Info Card -->
+    <div class="card" style="background:rgba(108,99,255,.07);border-color:rgba(108,99,255,.2);">
+      <div class="card-title" style="margin-bottom:10px;">ℹ️ Notification Tips</div>
+      <ul style="font-size:.83rem;color:var(--muted);line-height:2;padding-left:16px;">
+        <li>Students see notifications targeted at <strong style="color:var(--text);">Students</strong> and <strong style="color:var(--text);">Everyone</strong>.</li>
+        <li>Faculty see notifications targeted at <strong style="color:var(--text);">Faculty</strong> and <strong style="color:var(--text);">Everyone</strong>.</li>
+        <li>You can delete any notification after posting it.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- All Notifications -->
+  <div>
+    <div class="card-title" style="margin-bottom:14px;">
+      📋 All Notifications
+      <span style="font-size:.78rem;font-weight:400;color:var(--muted);">({{ notifications | length }} total)</span>
+    </div>
+
+    {% if notifications %}
+      {% for n in notifications %}
+      <div class="notif-card">
+        <div class="notif-icon">
+          {% if n.target=='all' %}🌐{% elif n.target=='student' %}🎒{% else %}👨‍🏫{% endif %}
+        </div>
+        <div class="notif-body">
+          <div class="notif-title">{{ n.title }}</div>
+          <div class="notif-msg">{{ n.message }}</div>
+          <div class="notif-meta">
+            <span>📅 {{ n.date }}</span>
+            <span>👤 {{ n.posted_by }}</span>
+            <span class="badge {% if n.target=='all' %}badge-info{% elif n.target=='student' %}badge-success{% else %}badge-purple{% endif %}">
+              {{ n.target | capitalize }}
+            </span>
+          </div>
+        </div>
+        <form method="POST">
+          <input type="hidden" name="action"   value="delete"/>
+          <input type="hidden" name="notif_id" value="{{ n._id | string }}"/>
+          <button type="submit" class="delete-btn" onclick="return confirm('Delete this notification?')">🗑️</button>
+        </form>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="card empty-state">
+        <div style="font-size:3rem;margin-bottom:14px;">📭</div>
+        <h3 style="margin-bottom:8px;color:var(--text);">No Notifications Yet</h3>
+        <p>Post your first notification using the form on the left.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

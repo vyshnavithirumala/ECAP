@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block page_title %}🏠 Student Dashboard{% endblock %}
+
+{% block content %}
+<style>
+  .welcome-banner {
+    background: linear-gradient(135deg, rgba(108,99,255,.2), rgba(167,139,250,.1));
+    border: 1px solid rgba(108,99,255,.3);
+    border-radius: 14px; padding: 22px 26px;
+    margin-bottom: 24px; display: flex; align-items: center; gap: 16px;
+  }
+  .welcome-avatar {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: linear-gradient(135deg, #6c63ff, #a78bfa);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem; font-weight: 800; flex-shrink: 0;
+  }
+  .welcome-text h2 { font-size: 1.2rem; font-weight: 700; }
+  .welcome-text p  { color: var(--muted); font-size: .85rem; margin-top: 3px; }
+
+  .section-title { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+  .att-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 18px; margin-bottom: 10px;
+  }
+  .att-subj-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .att-subj-name { font-size: .9rem; font-weight: 600; }
+  .att-pct { font-size: .88rem; font-weight: 700; }
+  .att-pct.good    { color: #34d399; }
+  .att-pct.average { color: #fbbf24; }
+  .att-pct.low     { color: #f87171; }
+  .att-stats { color: var(--muted); font-size: .75rem; margin-bottom: 6px; }
+
+  .notif-item {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px; margin-bottom: 10px;
+    transition: border-color .2s;
+  }
+  .notif-item:hover { border-color: rgba(108,99,255,.4); }
+  .notif-title { font-size: .88rem; font-weight: 600; margin-bottom: 4px; }
+  .notif-msg   { font-size: .8rem; color: var(--muted); margin-bottom: 6px; line-height: 1.5; }
+  .notif-meta  { font-size: .72rem; color: var(--muted); display: flex; gap: 12px; }
+
+  .chart-wrap { position: relative; height: 220px; }
+  .no-data { text-align: center; color: var(--muted); padding: 40px; font-size: .87rem; }
+</style>
+
+<!-- Welcome Banner -->
+<div class="welcome-banner">
+  <div class="welcome-avatar">{{ session.get('name','S')[0]|upper }}</div>
+  <div class="welcome-text">
+    <h2>Hello, {{ student.name if student else session.get('name','Student') }}! 👋</h2>
+    <p>
+      {{ student.dept if student else '' }}
+      {% if student %}&nbsp;|&nbsp; Year {{ student.year }} &nbsp;|&nbsp; Section {{ student.section }}{% endif %}
+      &nbsp;|&nbsp; Roll No: {{ student.roll_no if student else 'N/A' }}
+    </p>
+  </div>
+</div>
+
+<!-- Stats Row -->
+<div class="stats-grid" style="margin-bottom:24px;">
+  <div class="stat-card">
+    <div class="stat-icon">📋</div>
+    <div class="stat-value">{{ att_summary | length }}</div>
+    <div class="stat-label">Subjects Tracked</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">✅</div>
+    <div class="stat-value">
+      {% if att_summary %}
+        {{ (att_summary.values() | map(attribute='percentage') | list | sum / att_summary | length) | round(1) }}%
+      {% else %}N/A{% endif %}
+    </div>
+    <div class="stat-label">Avg. Attendance</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">📊</div>
+    <div class="stat-value">{{ marks | length }}</div>
+    <div class="stat-label">Subjects w/ Marks</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon">🔔</div>
+    <div class="stat-value">{{ notifications | length }}</div>
+    <div class="stat-label">New Notifications</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- Attendance Summary -->
+  <div>
+    <div class="section-title">📋 Attendance Summary</div>
+    {% if att_summary %}
+      {% for subj, data in att_summary.items() %}
+      <div class="att-card">
+        <div class="att-subj-row">
+          <div class="att-subj-name">{{ subj }}</div>
+          <div class="att-pct {% if data.percentage >= 75 %}good{% elif data.percentage >= 60 %}average{% else %}low{% endif %}">
+            {{ data.percentage }}%
+          </div>
+        </div>
+        <div class="att-stats">{{ data.present }} present / {{ data.total }} total classes</div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" style="width:{{ data.percentage }}%;background:{% if data.percentage>=75 %}linear-gradient(90deg,#34d399,#10b981){% elif data.percentage>=60 %}linear-gradient(90deg,#fbbf24,#f59e0b){% else %}linear-gradient(90deg,#f87171,#ef4444){% endif %}"></div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="card no-data">📭 No attendance records yet. Check back after your faculty marks attendance.</div>
+    {% endif %}
+  </div>
+
+  <!-- Right Column -->
+  <div>
+    <!-- Attendance Chart -->
+    {% if att_summary %}
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-title">📈 Attendance Overview</div>
+      <div class="chart-wrap">
+        <canvas id="attChart"></canvas>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Notifications -->
+    <div class="section-title">🔔 Recent Announcements</div>
+    {% if notifications %}
+      {% for n in notifications %}
+      <div class="notif-item">
+        <div class="notif-title">{{ n.title }}</div>
+        <div class="notif-msg">{{ n.message }}</div>
+        <div class="notif-meta">
+          <span>📅 {{ n.date }}</span>
+          <span>👤 {{ n.posted_by }}</span>
+          <span class="badge badge-{{ 'info' if n.target=='all' else 'purple' }}">{{ n.target }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="card no-data">📭 No announcements at the moment.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+{% if att_summary %}
+const labels  = {{ att_summary.keys() | list | tojson }};
+const data    = {{ att_summary.values() | map(attribute='percentage') | list | tojson }};
+const colors  = data.map(p => p >= 75 ? 'rgba(52,211,153,.7)' : p >= 60 ? 'rgba(251,191,36,.7)' : 'rgba(248,113,113,.7)');
+
+new Chart(document.getElementById('attChart'), {
+  type: 'bar',
+  data: {
+    labels,
+    datasets: [{
+      label: 'Attendance %',
+      data,
+      backgroundColor: colors,
+      borderRadius: 6,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { color: 'rgba(255,255,255,.05)' } },
+      y: { min: 0, max: 100, ticks: { color: '#94a3b8', font: { size: 11 }, callback: v => v + '%' }, grid: { color: 'rgba(255,255,255,.05)' } }
+    }
+  }
+});
+{% endif %}
+</script>
+{% endblock %}

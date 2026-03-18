@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}ECAP{% endblock %} | Engineering College Automation Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg:        #0d0d1a;
+      --surface:   #12122a;
+      --card:      rgba(255,255,255,0.045);
+      --border:    rgba(255,255,255,0.09);
+      --accent1:   #6c63ff;
+      --accent2:   #a78bfa;
+      --success:   #34d399;
+      --warning:   #fbbf24;
+      --danger:    #f87171;
+      --info:      #60a5fa;
+      --text:      #e2e8f0;
+      --muted:     #94a3b8;
+      --sidebar-w: 240px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent1); border-radius: 3px; }
+
+    /* ── Layout ── */
+    .layout { display: flex; min-height: 100vh; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 100;
+      transition: transform .3s ease;
+    }
+    .sidebar-logo {
+      padding: 24px 20px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-logo .logo-icon {
+      width: 42px; height: 42px;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; margin-bottom: 10px;
+    }
+    .sidebar-logo h2 { font-size: .95rem; font-weight: 700; color: var(--text); }
+    .sidebar-logo p  { font-size: .7rem; color: var(--muted); margin-top: 2px; }
+    .sidebar-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+    .nav-section { margin-bottom: 6px; }
+    .nav-label {
+      font-size: .65rem; font-weight: 600; text-transform: uppercase;
+      color: var(--muted); letter-spacing: .08em;
+      padding: 10px 8px 4px;
+    }
+    .nav-link {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 8px;
+      color: var(--muted); text-decoration: none;
+      font-size: .85rem; font-weight: 500;
+      transition: all .2s;
+      margin-bottom: 2px;
+    }
+    .nav-link:hover, .nav-link.active {
+      background: rgba(108,99,255,.18);
+      color: var(--accent2);
+    }
+    .nav-link .icon { font-size: 1.05rem; width: 20px; text-align: center; }
+    .sidebar-footer {
+      padding: 16px 12px;
+      border-top: 1px solid var(--border);
+    }
+    .user-badge {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .user-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: .85rem; flex-shrink: 0;
+    }
+    .user-info .u-name { font-size: .82rem; font-weight: 600; color: var(--text); }
+    .user-info .u-role { font-size: .7rem; color: var(--muted); text-transform: capitalize; }
+    .btn-logout {
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      width: 100%; padding: 9px;
+      background: rgba(248,113,113,.12); border: 1px solid rgba(248,113,113,.25);
+      color: var(--danger); border-radius: 8px;
+      font-size: .82rem; font-weight: 500; text-decoration: none;
+      transition: all .2s; cursor: pointer;
+    }
+    .btn-logout:hover { background: rgba(248,113,113,.22); }
+
+    /* ── Main Content ── */
+    .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; }
+
+    /* ── Topbar ── */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 28px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(13,13,26,.85);
+      backdrop-filter: blur(12px);
+      position: sticky; top: 0; z-index: 50;
+    }
+    .topbar-title { font-size: 1.1rem; font-weight: 600; color: var(--text); }
+    .topbar-right { display: flex; align-items: center; gap: 14px; }
+    .chat-btn {
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      border: none; color: #fff; padding: 8px 16px; border-radius: 20px;
+      font-size: .8rem; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+      transition: opacity .2s;
+    }
+    .chat-btn:hover { opacity: .88; }
+
+    /* ── Page Content ── */
+    .content { padding: 28px; flex: 1; }
+
+    /* ── Flash Messages ── */
+    .flash-list { margin-bottom: 18px; }
+    .flash {
+      padding: 12px 16px; border-radius: 8px; font-size: .875rem; font-weight: 500;
+      margin-bottom: 8px; display: flex; align-items: center; gap: 10px;
+      animation: slideIn .3s ease;
+    }
+    @keyframes slideIn { from { opacity:0; transform: translateY(-8px); } to { opacity:1; transform: translateY(0); } }
+    .flash.success { background: rgba(52,211,153,.14); border: 1px solid rgba(52,211,153,.3); color: var(--success); }
+    .flash.danger  { background: rgba(248,113,113,.14); border: 1px solid rgba(248,113,113,.3); color: var(--danger); }
+    .flash.warning { background: rgba(251,191,36,.14);  border: 1px solid rgba(251,191,36,.3);  color: var(--warning); }
+    .flash.info    { background: rgba(96,165,250,.14);  border: 1px solid rgba(96,165,250,.3);  color: var(--info); }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+      backdrop-filter: blur(8px);
+    }
+    .card-title { font-size: .95rem; font-weight: 600; color: var(--text); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+    /* ── Stat Cards ── */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px;
+      position: relative; overflow: hidden;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(108,99,255,.15); }
+    .stat-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    }
+    .stat-icon { font-size: 1.7rem; margin-bottom: 10px; }
+    .stat-value { font-size: 1.8rem; font-weight: 800; color: var(--text); line-height: 1; }
+    .stat-label { font-size: .78rem; color: var(--muted); margin-top: 4px; }
+
+    /* ── Table ── */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+    th {
+      text-align: left; padding: 10px 14px;
+      background: rgba(255,255,255,.04);
+      color: var(--muted); font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em;
+      border-bottom: 1px solid var(--border);
+    }
+    td { padding: 11px 14px; border-bottom: 1px solid rgba(255,255,255,.04); color: var(--text); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,.025); }
+
+    /* ── Badges ── */
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 20px;
+      font-size: .72rem; font-weight: 600;
+    }
+    .badge-success { background: rgba(52,211,153,.15); color: var(--success); }
+    .badge-danger  { background: rgba(248,113,113,.15); color: var(--danger); }
+    .badge-warning { background: rgba(251,191,36,.15);  color: var(--warning); }
+    .badge-info    { background: rgba(96,165,250,.15);  color: var(--info); }
+    .badge-purple  { background: rgba(167,139,250,.15); color: var(--accent2); }
+
+    /* ── Progress Bar ── */
+    .progress-bar-wrap { background: rgba(255,255,255,.06); border-radius: 20px; height: 8px; margin-top: 6px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; border-radius: 20px; background: linear-gradient(90deg, var(--accent1), var(--accent2)); transition: width .6s ease; }
+
+    /* ── Forms ── */
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: .82rem; font-weight: 500; color: var(--muted); margin-bottom: 6px; }
+    .form-control {
+      width: 100%; padding: 10px 14px;
+      background: rgba(255,255,255,.06); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text); font-size: .875rem; font-family: inherit;
+      outline: none; transition: border-color .2s;
+    }
+    .form-control:focus { border-color: var(--accent1); }
+    select.form-control option { background: #1a1a35; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 18px; border-radius: 8px; border: none;
+      font-size: .85rem; font-weight: 600; cursor: pointer;
+      transition: all .2s; font-family: inherit; text-decoration: none;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent1), var(--accent2)); color: #fff; }
+    .btn-primary:hover { opacity: .88; transform: translateY(-1px); }
+    .btn-danger  { background: rgba(248,113,113,.15); border: 1px solid rgba(248,113,113,.3); color: var(--danger); }
+    .btn-danger:hover  { background: rgba(248,113,113,.25); }
+    .btn-success { background: rgba(52,211,153,.15); border: 1px solid rgba(52,211,153,.3); color: var(--success); }
+
+    /* ── Chatbot Widget ── */
+    #chat-fab {
+      position: fixed; bottom: 28px; right: 28px; z-index: 9999;
+      width: 56px; height: 56px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      border: none; color: #fff; font-size: 1.5rem;
+      cursor: pointer; box-shadow: 0 4px 20px rgba(108,99,255,.5);
+      display: flex; align-items: center; justify-content: center;
+      transition: transform .2s;
+    }
+    #chat-fab:hover { transform: scale(1.1); }
+    #chat-modal {
+      display: none;
+      position: fixed; bottom: 96px; right: 28px; z-index: 9998;
+      width: 340px; height: 480px;
+      background: #16163a; border: 1px solid var(--border);
+      border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.5);
+      flex-direction: column; overflow: hidden;
+    }
+    #chat-modal.open { display: flex; }
+    .chat-header {
+      padding: 14px 18px;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      display: flex; align-items: center; gap: 10px;
+    }
+    .chat-header .chat-avatar { font-size: 1.4rem; }
+    .chat-header h3 { font-size: .9rem; font-weight: 700; color: #fff; }
+    .chat-header p  { font-size: .7rem; color: rgba(255,255,255,.75); }
+    .chat-close { margin-left: auto; background: none; border: none; color: #fff; font-size: 1.2rem; cursor: pointer; }
+    .chat-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .chat-msg {
+      max-width: 80%; padding: 9px 13px; border-radius: 12px; font-size: .82rem; line-height: 1.5;
+    }
+    .chat-msg.bot { background: rgba(255,255,255,.07); align-self: flex-start; border-bottom-left-radius: 3px; }
+    .chat-msg.user { background: linear-gradient(135deg, var(--accent1), var(--accent2)); align-self: flex-end; color:#fff; border-bottom-right-radius: 3px; }
+    .chat-footer { padding: 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+    #chat-input {
+      flex: 1; background: rgba(255,255,255,.07); border: 1px solid var(--border);
+      border-radius: 20px; padding: 9px 14px; color: var(--text); font-size: .82rem;
+      outline: none; font-family: inherit;
+    }
+    #chat-input:focus { border-color: var(--accent1); }
+    #chat-send {
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      border: none; color: #fff; width: 36px; height: 36px; border-radius: 50%;
+      cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── Grid ── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .main { margin-left: 0; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🎓</div>
+      <h2>ECAP</h2>
+      <p>Engineering College Platform</p>
+    </div>
+
+    <nav class="sidebar-nav">
+      {% if session.get('role') == 'student' %}
+      <div class="nav-section">
+        <div class="nav-label">Student</div>
+        <a href="{{ url_for('student_dashboard') }}"  class="nav-link {% if request.endpoint=='student_dashboard' %}active{% endif %}"><span class="icon">🏠</span> Dashboard</a>
+        <a href="{{ url_for('student_attendance') }}" class="nav-link {% if request.endpoint=='student_attendance' %}active{% endif %}"><span class="icon">📋</span> Attendance</a>
+        <a href="{{ url_for('student_marks') }}"      class="nav-link {% if request.endpoint=='student_marks' %}active{% endif %}"><span class="icon">📊</span> Marks</a>
+        <a href="{{ url_for('student_profile') }}"    class="nav-link {% if request.endpoint=='student_profile' %}active{% endif %}"><span class="icon">👤</span> Profile</a>
+      </div>
+
+      {% elif session.get('role') == 'faculty' %}
+      <div class="nav-section">
+        <div class="nav-label">Faculty</div>
+        <a href="{{ url_for('faculty_dashboard') }}"  class="nav-link {% if request.endpoint=='faculty_dashboard' %}active{% endif %}"><span class="icon">🏠</span> Dashboard</a>
+        <a href="{{ url_for('faculty_attendance') }}" class="nav-link {% if request.endpoint=='faculty_attendance' %}active{% endif %}"><span class="icon">📋</span> Attendance</a>
+        <a href="{{ url_for('faculty_marks') }}"      class="nav-link {% if request.endpoint=='faculty_marks' %}active{% endif %}"><span class="icon">📊</span> Marks</a>
+        <a href="{{ url_for('faculty_students') }}"   class="nav-link {% if request.endpoint=='faculty_students' %}active{% endif %}"><span class="icon">👥</span> Students</a>
+      </div>
+
+      {% elif session.get('role') == 'admin' %}
+      <div class="nav-section">
+        <div class="nav-label">Admin</div>
+        <a href="{{ url_for('admin_dashboard') }}"     class="nav-link {% if request.endpoint=='admin_dashboard' %}active{% endif %}"><span class="icon">🏠</span> Dashboard</a>
+        <a href="{{ url_for('admin_users') }}"         class="nav-link {% if request.endpoint=='admin_users' %}active{% endif %}"><span class="icon">👥</span> Manage Users</a>
+        <a href="{{ url_for('admin_reports') }}"       class="nav-link {% if request.endpoint=='admin_reports' %}active{% endif %}"><span class="icon">📈</span> Reports</a>
+        <a href="{{ url_for('admin_notifications') }}" class="nav-link {% if request.endpoint=='admin_notifications' %}active{% endif %}"><span class="icon">🔔</span> Notifications</a>
+      </div>
+      {% endif %}
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-badge">
+        <div class="user-avatar">{{ session.get('name','?')[0]|upper }}</div>
+        <div class="user-info">
+          <div class="u-name">{{ session.get('name','User') }}</div>
+          <div class="u-role">{{ session.get('role','') }}</div>
+        </div>
+      </div>
+      <a href="{{ url_for('logout') }}" class="btn-logout">🚪 Logout</a>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title">{% block page_title %}Dashboard{% endblock %}</div>
+      <div class="topbar-right">
+        <span style="font-size:.8rem;color:var(--muted);">{{ session.get('role','') | capitalize }} Portal</span>
+        <button class="chat-btn" onclick="toggleChat()">🤖 AI Assistant</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- Flash Messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="flash-list">
+        {% for category, message in messages %}
+        <div class="flash {{ category }}">
+          {% if category == 'success' %}✅{% elif category == 'danger' %}❌{% elif category == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+          {{ message }}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+
+<!-- Chatbot Widget -->
+<button id="chat-fab" onclick="toggleChat()" title="AI Assistant">🤖</button>
+<div id="chat-modal">
+  <div class="chat-header">
+    <div class="chat-avatar">🤖</div>
+    <div><h3>ECAP AI Assistant</h3><p>Ask me anything!</p></div>
+    <button class="chat-close" onclick="toggleChat()">✕</button>
+  </div>
+  <div class="chat-body" id="chat-body">
+    <div class="chat-msg bot">👋 Hi! I'm the ECAP AI Assistant. Ask me about attendance, marks, notifications, or anything else!</div>
+  </div>
+  <div class="chat-footer">
+    <input type="text" id="chat-input" placeholder="Type your message..." onkeydown="if(event.key==='Enter')sendChat()"/>
+    <button id="chat-send" onclick="sendChat()">➤</button>
+  </div>
+</div>
+
+<script>
+  function toggleChat() {
+    document.getElementById('chat-modal').classList.toggle('open');
+    if (document.getElementById('chat-modal').classList.contains('open')) {
+      document.getElementById('chat-input').focus();
+    }
+  }
+
+  async function sendChat() {
+    const input = document.getElementById('chat-input');
+    const body  = document.getElementById('chat-body');
+    const msg   = input.value.trim();
+    if (!msg) return;
+
+    // User bubble
+    body.innerHTML += `<div class="chat-msg user">${msg}</div>`;
+    input.value = '';
+    body.scrollTop = body.scrollHeight;
+
+    // Typing indicator
+    const typing = document.createElement('div');
+    typing.className = 'chat-msg bot';
+    typing.id = 'typing';
+    typing.textContent = '…';
+    body.appendChild(typing);
+    body.scrollTop = body.scrollHeight;
+
+    try {
+      const res  = await fetch('/chatbot', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({message: msg})
+      });
+      const data = await res.json();
+      document.getElementById('typing').remove();
+      const reply = document.createElement('div');
+      reply.className = 'chat-msg bot';
+      reply.innerHTML = data.reply;
+      body.appendChild(reply);
+    } catch {
+      document.getElementById('typing').textContent = 'Error. Please try again.';
+    }
+    body.scrollTop = body.scrollHeight;
+  }
+
+  // Auto-hide flash messages
+  setTimeout(() => {
+    document.querySelectorAll('.flash').forEach(f => {
+      f.style.transition = 'opacity .5s';
+      f.style.opacity = '0';
+      setTimeout(() => f.remove(), 500);
+    });
+  }, 4000);
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
